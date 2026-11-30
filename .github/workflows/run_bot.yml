@@ -1,0 +1,45 @@
+name: Nifty Paper Trading Bot
+
+on:
+  schedule:
+    # 03:42 UTC = 09:12 AM IST (Monday to Friday)
+    - cron: '42 3 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  run-bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 358
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install libraries
+        run: pip install smartapi-python pyotp logzero websocket-client requests
+
+      - name: Run Bot
+        env:
+          API_KEY: ${{ secrets.API_KEY }}
+          CLIENT_ID: ${{ secrets.CLIENT_ID }}
+          PASSWORD: ${{ secrets.PASSWORD }}
+          TOTP_SECRET: ${{ secrets.TOTP_SECRET }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          CHAT_ID: ${{ secrets.CHAT_ID }}
+        run: python nifty_bot.py
+
+      - name: Save Trade Log CSV
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add nifty_trade_log.csv || true
+          git diff --staged --quiet || git commit -m "Update daily paper trade log"
+          git push || true
