@@ -486,7 +486,7 @@ def run_trade_cycle(obj, scrip_master, session_name):
                     cancel_order(obj, sl_order_id, "STOPLOSS")
                     place_market_exit(obj, active_leg["symbol"], active_leg["token"], active_qty)
                     pnl = (ltp - entry_price) * active_qty
-                                        log_trade(session_name, active_leg["symbol"], active_qty, entry_price, ltp, pnl, "Target Hit")
+                    log_trade(session_name, active_leg["symbol"], active_qty, entry_price, ltp, pnl, "Target Hit")
                     send_telegram(f"🎯 [9:20AM] TARGET HIT on {active_leg['symbol']} @ ₹{ltp} | Est P&L: +₹{pnl:.2f}")
                     return True
 
