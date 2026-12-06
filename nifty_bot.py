@@ -486,4 +486,36 @@ def run_trade_cycle(obj, scrip_master, session_name):
                     cancel_order(obj, sl_order_id, "STOPLOSS")
                     place_market_exit(obj, active_leg["symbol"], active_leg["token"], active_qty)
                     pnl = (ltp - entry_price) * active_qty
-                    log_trade(session_name, active_leg[
+                                        log_trade(session_name, active_leg["symbol"], active_qty, entry_price, ltp, pnl, "Target Hit")
+                    send_telegram(f"🎯 [9:20AM] TARGET HIT on {active_leg['symbol']} @ ₹{ltp} | Est P&L: +₹{pnl:.2f}")
+                    return True
+
+                if ltp <= (sl_price - 1.5):
+                    cancel_order(obj, sl_order_id, "STOPLOSS")
+                    place_market_exit(obj, active_leg["symbol"], active_leg["token"], active_qty)
+                    pnl = (ltp - entry_price) * active_qty
+                    log_trade(session_name, active_leg["symbol"], active_qty, entry_price, ltp, pnl, "Watchdog Exit")
+                    send_telegram(f"🚨 [9:20AM] Watchdog Triggered! Emergency Market Exit @ ₹{ltp}")
+                    return True
+
+        time.sleep(1)
+
+# ==========================================
+# 5. MAIN SCHEDULER (9:20 AM MORNING SESSION)
+# ==========================================
+def main():
+    obj = login_angel()
+    scrip_master = get_scrip_master()
+
+    send_telegram("⏳ [Morning 9:20AM Bot] Waiting for 9:20 AM IST setup...")
+    while now_ist().time() < dt.time(9, 20):
+        time.sleep(1)
+
+    run_trade_cycle(obj, scrip_master, "9:20 AM Morning Trade")
+
+    send_monthly_excel_report()
+    send_telegram("🏁 [Morning 9:20AM Bot] Session complete. Shutting down until tomorrow.")
+
+if __name__ == "__main__":
+    main()
+    
