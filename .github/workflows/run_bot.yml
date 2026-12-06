@@ -20,7 +20,8 @@ jobs:
           python-version: '3.11'
 
       - name: Install libraries
-        run: pip install smartapi-python pyotp logzero websocket-client requests
+        run: pip install smartapi-python pyotp logzero websocket-client requests openpyxl
+        
 
       - name: Run Bot
         env:
